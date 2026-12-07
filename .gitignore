@@ -1,0 +1,10 @@
+# Local editor and operating-system files
+.vscode/
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Local environment files (do not commit credentials)
+.env
+.env.*
+!.env.example

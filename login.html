@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Secure student and administrator sign in for CampusFlow.">
+  <title>Log in | CampusFlow</title>
+  <link rel="stylesheet" href="./style/main.css">
+  <link rel="stylesheet" href="./style/auth.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <script src="./js/config.js" defer></script>
+  <script src="./js/app.js" defer></script>
+  <script src="./js/auth.js" defer></script>
+</head>
+<body class="auth-page" data-auth-page="login">
+  <header class="site-header">
+    <nav class="nav container" aria-label="Main navigation">
+      <a class="brand" href="./index.html"><span class="brand-mark" aria-hidden="true">C</span><span>Campus<span class="brand-accent">Flow</span></span></a>
+      <a class="button button-quiet button-small" href="./index.html">← Back home</a>
+    </nav>
+  </header>
+  <main class="auth-layout container">
+    <section class="auth-intro">
+      <span class="eyebrow">Welcome back</span>
+      <h1>Your campus<br><span class="text-gradient">is waiting.</span></h1>
+      <p>Sign in securely to pick up where you left off and stay connected with campus life.</p>
+      <div class="auth-note"><span aria-hidden="true">✦</span><span>Your sign-in is handled by Supabase Auth. CampusFlow never stores your password.</span></div>
+    </section>
+    <section class="auth-card" aria-labelledby="login-title">
+      <a class="brand auth-card-brand" href="./index.html"><span class="brand-mark" aria-hidden="true">C</span><span>Campus<span class="brand-accent">Flow</span></span></a>
+
+      <div data-login-panel>
+        <h2 id="login-title" data-login-title>Student login</h2>
+        <p class="auth-subtitle" data-login-subtitle>Use your college email and password to continue.</p>
+        <div class="auth-mode-switch" role="group" aria-label="Choose sign-in type">
+          <button type="button" data-login-mode="student" aria-pressed="true">Student</button>
+          <button type="button" data-login-mode="admin" aria-pressed="false">Administrator</button>
+        </div>
+        <form data-auth-form="login" data-login-form data-login-role="student">
+          <label for="email">College email</label>
+          <input id="email" name="email" type="email" autocomplete="username" placeholder="you@college.edu" required>
+          <label for="password">Password</label>
+          <div class="password-field">
+            <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required minlength="10">
+            <button type="button" class="password-toggle" data-password-toggle data-password-target="password" aria-label="Show password" aria-pressed="false">Show</button>
+          </div>
+          <button type="button" class="text-button forgot-link" data-show-forgot>Forgot password?</button>
+          <button class="button button-primary auth-submit" type="submit"><span data-button-label>Log in</span><span class="submit-spinner" data-spinner hidden aria-hidden="true"></span><span aria-hidden="true">→</span></button>
+          <p class="form-status" role="status" aria-live="polite"></p>
+        </form>
+        <p class="auth-switch" data-student-register>New to CampusFlow? <a href="./register.html">Create a student account</a></p>
+        <p class="admin-signin-note" data-admin-note hidden>Administrator accounts are assigned by a trusted campus administrator. There is no public admin registration.</p>
+        <p class="auth-session-note">Your active session is securely managed by Supabase Auth on this browser.</p>
+      </div>
+
+      <div data-forgot-panel hidden>
+        <h2 id="forgot-title">Reset your password</h2>
+        <p class="auth-subtitle">We'll email you a secure link to choose a new password.</p>
+        <form data-auth-form="forgot-password">
+          <label for="reset-email">College email</label>
+          <input id="reset-email" name="email" type="email" autocomplete="email" placeholder="you@college.edu" required>
+          <button class="button button-primary auth-submit" type="submit"><span data-button-label>Send reset link</span><span class="submit-spinner" data-spinner hidden aria-hidden="true"></span><span aria-hidden="true">→</span></button>
+          <p class="form-status" role="status" aria-live="polite"></p>
+        </form>
+        <button type="button" class="text-button back-to-login" data-return-to-login>← Back to login</button>
+        <p class="auth-session-note">For security, the message does not reveal whether an account exists.</p>
+      </div>
+    </section>
+  </main>
+  <footer class="auth-footer"><span>© <span data-current-year></span> CampusFlow</span><span>Secure campus access</span></footer>
+</body>
+</html>

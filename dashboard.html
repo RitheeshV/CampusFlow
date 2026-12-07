@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Your personalized CampusFlow student dashboard.">
+  <title>Student dashboard | CampusFlow</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style/main.css">
+  <link rel="stylesheet" href="./style/dashboard.css">
+  <link rel="stylesheet" href="./style/auth.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>
+  <script src="./js/config.js" defer></script>
+  <script src="./js/app.js" defer></script>
+  <script src="./js/auth.js" defer></script>
+  <script src="./js/dashboard.js" defer></script>
+</head>
+<body class="dashboard-page student-dashboard" data-auth-required="student">
+  <div class="student-dashboard-shell">
+    <aside class="student-sidebar" id="student-sidebar" aria-label="Student dashboard sidebar" data-auth-chrome hidden>
+      <a class="student-brand" href="./index.html" aria-label="CampusFlow home">
+        <span class="student-brand-mark"><i data-lucide="waypoints" aria-hidden="true"></i></span>
+        <span>Campus<span>Flow</span></span>
+      </a>
+      <p class="sidebar-label">STUDENT WORKSPACE</p>
+      <nav class="sidebar-nav" aria-label="Dashboard sections">
+        <a class="sidebar-link is-active" href="#overview" data-dashboard-nav><i data-lucide="layout-dashboard" aria-hidden="true"></i><span>Overview</span></a>
+        <a class="sidebar-link" href="#attendance" data-dashboard-nav><i data-lucide="chart-no-axes-column-increasing" aria-hidden="true"></i><span>Attendance</span></a>
+        <a class="sidebar-link" href="#timetable" data-dashboard-nav><i data-lucide="calendar-clock" aria-hidden="true"></i><span>Today's timetable</span></a>
+        <a class="sidebar-link" href="#deadlines" data-dashboard-nav><i data-lucide="notebook-pen" aria-hidden="true"></i><span>Assignments</span><span class="sidebar-count" data-pending-count>0</span></a>
+        <a class="sidebar-link" href="#notes" data-dashboard-nav><i data-lucide="book-open" aria-hidden="true"></i><span>Notes hub</span></a>
+        <a class="sidebar-link" href="#examinations" data-dashboard-nav><i data-lucide="clipboard-list" aria-hidden="true"></i><span>Examinations</span></a>
+        <a class="sidebar-link" href="#announcements" data-dashboard-nav><i data-lucide="megaphone" aria-hidden="true"></i><span>Announcements</span></a>
+        <a class="sidebar-link" href="#events" data-dashboard-nav><i data-lucide="calendar-heart" aria-hidden="true"></i><span>College events</span></a>
+        <a class="sidebar-link" href="#notifications" data-dashboard-nav><i data-lucide="bell-ring" aria-hidden="true"></i><span>Notifications</span><span class="sidebar-count" data-notification-sidebar-count hidden>0</span></a>
+        <a class="sidebar-link" href="#productivity" data-dashboard-nav><i data-lucide="list-checks" aria-hidden="true"></i><span>My productivity</span></a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="sidebar-semester"><span class="semester-icon"><i data-lucide="graduation-cap" aria-hidden="true"></i></span><span><small>YOUR SEMESTER</small><strong data-auth-semester>Not set</strong></span></div>
+        <button class="sidebar-logout" type="button" data-sign-out hidden><i data-lucide="log-out" aria-hidden="true"></i><span>Log out</span></button>
+      </div>
+    </aside>
+
+    <button class="sidebar-backdrop" type="button" data-sidebar-close aria-label="Close dashboard navigation" hidden></button>
+
+    <div class="student-dashboard-content">
+      <header class="student-topbar" data-auth-chrome hidden>
+        <div class="topbar-leading">
+          <button class="sidebar-toggle" type="button" data-sidebar-toggle aria-expanded="false" aria-controls="student-sidebar" aria-label="Open dashboard navigation"><i data-lucide="menu" aria-hidden="true"></i></button>
+          <div class="topbar-context"><span class="topbar-kicker">CAMPUSFLOW / STUDENT</span><span class="topbar-date" data-today-label></span></div>
+        </div>
+        <div class="topbar-actions">
+          <div class="notification-wrap">
+            <button class="notification-button" type="button" data-notification-toggle aria-expanded="false" aria-controls="notification-panel" aria-label="Open notifications">
+              <i data-lucide="bell" aria-hidden="true"></i><span class="notification-count" data-notification-count hidden>0</span>
+            </button>
+            <div class="notification-panel" id="notification-panel" data-notification-panel hidden>
+              <div class="notification-panel-heading"><strong>Campus updates</strong><span>For you</span></div>
+              <div class="notification-list" data-notification-list><p class="module-state">Loading your updates…</p></div>
+              <a class="notification-center-link" href="#notifications">Open notification center</a>
+            </div>
+          </div>
+          <div class="topbar-profile">
+            <span class="profile-avatar" data-profile-avatar aria-hidden="true">S</span>
+            <span class="topbar-profile-copy"><strong data-auth-name>Student</strong><small data-auth-department>Student account</small></span>
+          </div>
+          <button class="topbar-logout" type="button" data-sign-out hidden><i data-lucide="log-out" aria-hidden="true"></i><span>Log out</span></button>
+        </div>
+      </header>
+
+      <div class="guard-message student-guard" data-auth-guard>
+        <p data-guard-status role="status" aria-live="polite">Checking your student account…</p>
+        <a href="./login.html">Return to login</a>
+      </div>
+
+      <main class="student-main" data-protected-content hidden>
+        <section class="student-welcome" id="overview">
+          <div>
+            <span class="student-eyebrow"><span class="student-eyebrow-dot"></span> YOUR CAMPUS, AT A GLANCE</span>
+            <h1>Welcome back, <span data-auth-name>student</span><span class="welcome-period">.</span></h1>
+            <p class="welcome-description">Here's your day, all in one place. Make it a good one.</p>
+            <div class="student-identity">
+              <span><i data-lucide="id-card" aria-hidden="true"></i> Student ID <strong data-auth-student-id>—</strong></span>
+              <span><i data-lucide="building-2" aria-hidden="true"></i> Department <strong data-auth-department>—</strong></span>
+              <span><i data-lucide="graduation-cap" aria-hidden="true"></i> Semester <strong data-auth-semester>Not set</strong></span>
+            </div>
+          </div>
+          <a class="welcome-action" href="#timetable"><span class="welcome-action-icon"><i data-lucide="calendar-days" aria-hidden="true"></i></span><span><small>YOUR SCHEDULE</small><strong>See today's classes</strong></span><i data-lucide="arrow-up-right" aria-hidden="true"></i></a>
+        </section>
+
+        <section class="student-stat-grid" aria-label="Academic statistics">
+          <article class="student-stat-card stat-attendance">
+            <span class="stat-icon"><i data-lucide="chart-no-axes-column-increasing" aria-hidden="true"></i></span>
+            <span class="stat-label">Overall attendance</span>
+            <strong class="stat-value" data-stat="attendance">—</strong>
+            <span class="stat-caption" data-stat-caption="attendance">Loading attendance…</span>
+            <a href="#attendance" aria-label="View attendance overview"><i data-lucide="arrow-up-right" aria-hidden="true"></i></a>
+          </article>
+          <article class="student-stat-card stat-pending">
+            <span class="stat-icon"><i data-lucide="notebook-pen" aria-hidden="true"></i></span>
+            <span class="stat-label">Pending assignments</span>
+            <strong class="stat-value" data-stat="pending">—</strong>
+            <span class="stat-caption" data-stat-caption="pending">Loading assignments…</span>
+            <a href="#deadlines" aria-label="View assignments"><i data-lucide="arrow-up-right" aria-hidden="true"></i></a>
+          </article>
+          <article class="student-stat-card stat-completed">
+            <span class="stat-icon"><i data-lucide="badge-check" aria-hidden="true"></i></span>
+            <span class="stat-label">Completed assignments</span>
+            <strong class="stat-value" data-stat="completed">—</strong>
+            <span class="stat-caption" data-stat-caption="completed">Loading assignments…</span>
+            <a href="#deadlines" aria-label="View completed assignments"><i data-lucide="arrow-up-right" aria-hidden="true"></i></a>
+          </article>
+          <article class="student-stat-card stat-exams">
+            <span class="stat-icon"><i data-lucide="clipboard-check" aria-hidden="true"></i></span>
+            <span class="stat-label">Upcoming examinations</span>
+            <strong class="stat-value" data-stat="examinations">—</strong>
+            <span class="stat-caption" data-stat-caption="examinations">Loading examinations…</span>
+            <a href="#examinations" aria-label="View upcoming examinations"><i data-lucide="arrow-up-right" aria-hidden="true"></i></a>
+          </article>
+        </section>
+
+        <div class="student-dashboard-grid">
+          <section class="dashboard-module attendance-module" id="attendance" aria-labelledby="attendance-title">
+            <div class="module-heading"><div><span class="student-eyebrow">KEEP A HEALTHY RHYTHM</span><h2 id="attendance-title">Attendance overview</h2></div><span class="module-period">By subject</span></div>
+            <div class="attendance-summary"><div><strong data-attendance-overall>—</strong><span>overall attendance</span></div><span class="attendance-summary-note" data-attendance-summary>Loading your records…</span></div>
+            <div class="chart-container" data-attendance-chart-wrap hidden><canvas id="attendance-chart" role="img" aria-label="Subject-wise attendance percentages"></canvas></div>
+            <div class="module-state" data-attendance-state role="status" aria-live="polite">Loading attendance records…</div>
+            <ul class="low-attendance-list" data-low-attendance hidden aria-label="Low attendance warnings"></ul>
+            <div class="attendance-subject-list" data-attendance-subjects></div>
+          </section>
+
+          <section class="dashboard-module timetable-module" id="timetable" aria-labelledby="timetable-title">
+            <div class="module-heading"><div><span class="student-eyebrow">YOUR DAY, IN FOCUS</span><h2 id="timetable-title">Today's timetable</h2></div><span class="today-pill" data-timetable-date>Today</span></div>
+            <div class="module-state" data-timetable-state role="status" aria-live="polite">Loading today's classes…</div>
+            <ol class="timetable-list" data-timetable-list hidden></ol>
+          </section>
+
+          <section class="dashboard-module deadlines-module" id="deadlines" aria-labelledby="deadlines-title">
+            <div class="module-heading"><div><span class="student-eyebrow">STAY ONE STEP AHEAD</span><h2 id="deadlines-title">Assignments</h2></div><span class="module-period">Deadlines & submissions</span></div>
+            <div class="module-state" data-deadlines-state role="status" aria-live="polite">Loading assignments…</div>
+            <div class="assignment-list" data-deadlines-list hidden></div>
+          </section>
+
+          <section class="dashboard-module notes-module" id="notes" aria-labelledby="notes-title">
+            <div class="module-heading"><div><span class="student-eyebrow">YOUR PRIVATE STUDY LIBRARY</span><h2 id="notes-title">Notes hub</h2></div><span class="module-period">Private by default</span></div>
+            <form class="notes-filter-bar" data-notes-filter>
+              <label class="visually-hidden" for="notes-search">Search notes</label>
+              <input id="notes-search" type="search" placeholder="Search title, subject or notes…" autocomplete="off">
+              <label class="visually-hidden" for="notes-category-filter">Filter by category</label>
+              <select id="notes-category-filter">
+                <option value="">All categories</option>
+                <option value="Lecture notes">Lecture notes</option>
+                <option value="Revision">Revision</option>
+                <option value="Reference">Reference</option>
+                <option value="Lab">Lab</option>
+                <option value="Other">Other</option>
+              </select>
+            </form>
+            <form class="notes-form" data-note-form>
+              <div class="notes-form-fields">
+                <label>Title<input name="title" type="text" maxlength="180" required></label>
+                <label>Subject<input name="subject_name" type="text" maxlength="120" required></label>
+                <label>Category
+                  <select name="category" required>
+                    <option value="Lecture notes">Lecture notes</option>
+                    <option value="Revision">Revision</option>
+                    <option value="Reference">Reference</option>
+                    <option value="Lab">Lab</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </label>
+                <label class="notes-text-label">Note<textarea name="note_text" rows="3" maxlength="12000" placeholder="Write a short note or summary (optional when attaching a file)…"></textarea></label>
+                <label class="notes-file-label">Study material <span>Optional · PDF, Office, TXT, PNG or JPEG · up to 10 MB</span>
+                  <input name="file" type="file" accept=".pdf,.docx,.pptx,.xlsx,.txt,.png,.jpg,.jpeg,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.presentationml.presentation,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/plain,image/png,image/jpeg">
+                </label>
+              </div>
+              <div class="notes-form-actions">
+                <label class="share-note-label"><input name="share_with_department" type="checkbox"> Share with my department</label>
+                <button class="notes-create-button" type="submit"><i data-lucide="plus" aria-hidden="true"></i><span>Add note</span></button>
+              </div>
+              <p class="notes-form-status" data-note-form-status role="status" aria-live="polite"></p>
+            </form>
+            <div class="module-state" data-notes-state role="status" aria-live="polite">Loading your notes…</div>
+            <div class="notes-list" data-notes-list hidden></div>
+          </section>
+
+          <section class="dashboard-module examinations-module" id="examinations" aria-labelledby="examinations-title">
+            <div class="module-heading"><div><span class="student-eyebrow">PLAN YOUR PREPARATION</span><h2 id="examinations-title">Upcoming examinations</h2></div><span class="module-period">Upcoming</span></div>
+            <div class="module-state" data-examinations-state role="status" aria-live="polite">Loading examinations…</div>
+            <div class="examination-list" data-examinations-list hidden></div>
+          </section>
+
+          <section class="dashboard-module announcements-module" id="announcements" aria-labelledby="announcements-title">
+            <div class="module-heading"><div><span class="student-eyebrow">WHAT'S HAPPENING ON CAMPUS</span><h2 id="announcements-title">Announcements</h2></div><span class="module-period">Latest</span></div>
+            <div class="module-state" data-announcements-state role="status" aria-live="polite">Loading announcements…</div>
+            <div class="announcement-list" data-announcements-list hidden></div>
+          </section>
+
+          <section class="dashboard-module events-module" id="events" aria-labelledby="events-title">
+            <div class="module-heading"><div><span class="student-eyebrow">CONNECT WITH CAMPUS</span><h2 id="events-title">College events</h2></div><span class="module-period">Upcoming</span></div>
+            <div class="module-state" data-events-state role="status" aria-live="polite">Loading upcoming events…</div>
+            <div class="event-list" data-events-list hidden></div>
+            <div class="event-history-heading"><h3>Your registration history</h3><span>Registered and past events</span></div>
+            <div class="module-state" data-event-history-state role="status" aria-live="polite">Loading your registrations…</div>
+            <div class="event-history-list" data-event-history-list hidden></div>
+          </section>
+
+          <section class="dashboard-module notifications-module" id="notifications" aria-labelledby="notifications-title">
+            <div class="module-heading"><div><span class="student-eyebrow">STAY IN THE LOOP</span><h2 id="notifications-title">Notification center</h2></div><button class="small-action-button" type="button" data-mark-all-notifications>Mark all read</button></div>
+            <div class="notification-filters" role="group" aria-label="Filter notifications">
+              <button type="button" data-notification-filter="all" aria-pressed="true">All</button>
+              <button type="button" data-notification-filter="unread" aria-pressed="false">Unread</button>
+            </div>
+            <p class="notification-center-status" data-notifications-status role="status" aria-live="polite"></p>
+            <div class="module-state" data-notifications-state role="status" aria-live="polite">Loading your notifications…</div>
+            <div class="notification-history-list" data-notification-history hidden></div>
+          </section>
+
+          <section class="dashboard-module productivity-module" id="productivity" aria-labelledby="productivity-title">
+            <div class="module-heading"><div><span class="student-eyebrow">SMALL STEPS ADD UP</span><h2 id="productivity-title">Daily productivity</h2></div><span class="productivity-percent" data-productivity-percent>—</span></div>
+            <div class="productivity-progress" aria-label="Daily task completion"><span data-productivity-progress></span></div>
+            <p class="productivity-summary" data-productivity-summary>Loading today's tasks…</p>
+            <form class="task-form" data-task-form>
+              <label class="visually-hidden" for="new-task">Add a daily task</label>
+              <input id="new-task" name="title" type="text" maxlength="180" placeholder="Add a task for today…" required disabled>
+              <button type="submit" aria-label="Add task" disabled><i data-lucide="plus" aria-hidden="true"></i></button>
+            </form>
+            <p class="task-form-status" data-task-form-status role="status" aria-live="polite"></p>
+            <div class="module-state" data-tasks-state role="status" aria-live="polite">Loading your tasks…</div>
+            <ul class="task-list" data-task-list hidden></ul>
+            <div class="achievement-area"><span class="achievement-heading">TODAY'S ACHIEVEMENTS</span><div class="achievement-list" data-achievements><span class="achievement-empty">Complete a task to earn your first badge.</span></div></div>
+          </section>
+        </div>
+        <footer class="student-dashboard-footer"><span>CampusFlow Student Portal</span><span>Your academic information is protected by your account permissions.</span></footer>
+      </main>
+    </div>
+  </div>
+
+</body>
+</html>

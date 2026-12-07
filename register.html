@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Create a verified student account for CampusFlow.">
+  <title>Create a student account | CampusFlow</title>
+  <link rel="stylesheet" href="./style/main.css">
+  <link rel="stylesheet" href="./style/auth.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <script src="./js/config.js" defer></script>
+  <script src="./js/app.js" defer></script>
+  <script src="./js/auth.js" defer></script>
+</head>
+<body class="auth-page" data-auth-page="register">
+  <header class="site-header">
+    <nav class="nav container" aria-label="Main navigation">
+      <a class="brand" href="./index.html"><span class="brand-mark" aria-hidden="true">C</span><span>Campus<span class="brand-accent">Flow</span></span></a>
+      <a class="button button-quiet button-small" href="./index.html">← Back home</a>
+    </nav>
+  </header>
+  <main class="auth-layout container">
+    <section class="auth-intro">
+      <span class="eyebrow">Find your flow</span>
+      <h1>A closer-knit<br><span class="text-gradient">campus starts here.</span></h1>
+      <p>Create a secure student account to bring your learning, campus updates, and community closer together.</p>
+      <div class="auth-note"><span aria-hidden="true">✦</span><span>Your email will be verified before you can sign in. New accounts are always assigned the student role.</span></div>
+    </section>
+    <section class="auth-card" aria-labelledby="register-title">
+      <a class="brand auth-card-brand" href="./index.html"><span class="brand-mark" aria-hidden="true">C</span><span>Campus<span class="brand-accent">Flow</span></span></a>
+      <h2 id="register-title">Create your student account</h2>
+      <p class="auth-subtitle">Use your institution-issued details to get started.</p>
+      <form data-auth-form="register">
+        <label for="full-name">Full name</label>
+        <input id="full-name" name="full_name" type="text" autocomplete="name" placeholder="Your full name" minlength="2" maxlength="120" required>
+        <label for="student-email">College email</label>
+        <input id="student-email" name="email" type="email" autocomplete="email" placeholder="you@college.edu" required>
+        <small class="field-help">Use an email address you can open to verify your account.</small>
+        <label for="student-id">Student ID</label>
+        <input id="student-id" name="student_id" type="text" autocomplete="off" placeholder="Your college-issued student ID" minlength="2" maxlength="40" required>
+        <label for="department">Department</label>
+        <input id="department" name="department" type="text" autocomplete="organization-title" placeholder="e.g. Computer Science" minlength="2" maxlength="120" required>
+        <label for="current-semester">Current semester <span class="optional-label">Optional</span></label>
+        <input id="current-semester" name="current_semester" type="text" autocomplete="off" placeholder="e.g. Semester 3" maxlength="80">
+        <label for="password">Password</label>
+        <div class="password-field">
+          <input id="password" name="password" type="password" autocomplete="new-password" placeholder="At least 10 characters" minlength="10" required>
+          <button type="button" class="password-toggle" data-password-toggle data-password-target="password" aria-label="Show password" aria-pressed="false">Show</button>
+        </div>
+        <label for="confirm-password">Confirm password</label>
+        <div class="password-field">
+          <input id="confirm-password" name="confirm_password" type="password" autocomplete="new-password" placeholder="Re-enter your password" minlength="10" required>
+          <button type="button" class="password-toggle" data-password-toggle data-password-target="confirm-password" aria-label="Show password" aria-pressed="false">Show</button>
+        </div>
+        <button class="button button-primary auth-submit" type="submit"><span data-button-label>Create student account</span><span class="submit-spinner" data-spinner hidden aria-hidden="true"></span><span aria-hidden="true">→</span></button>
+        <p class="form-status" role="status" aria-live="polite"></p>
+      </form>
+      <p class="auth-switch">Already have an account? <a href="./login.html">Log in</a></p>
+      <p class="auth-session-note">Registration is student-only. Administrator access is assigned separately by a trusted administrator.</p>
+    </section>
+  </main>
+  <footer class="auth-footer"><span>© <span data-current-year></span> CampusFlow</span><span>Secure campus access</span></footer>
+</body>
+</html>

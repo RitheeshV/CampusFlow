@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Restricted CampusFlow administrator dashboard.">
+  <title>Administrator dashboard | CampusFlow</title>
+  <link rel="stylesheet" href="./style/main.css">
+  <link rel="stylesheet" href="./style/dashboard.css">
+  <link rel="stylesheet" href="./style/auth.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <script src="./js/config.js" defer></script>
+  <script src="./js/app.js" defer></script>
+  <script src="./js/auth.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+  <script src="./js/admin.js" defer></script>
+</head>
+<body class="dashboard-page" data-auth-required="admin">
+  <header class="site-header">
+    <nav class="nav container" aria-label="Administrator navigation">
+      <a class="brand" href="./index.html"><span class="brand-mark" aria-hidden="true">C</span><span>Campus<span class="brand-accent">Flow</span></span></a>
+      <div class="nav-links dashboard-nav" data-auth-chrome hidden>
+        <span class="admin-badge">ADMINISTRATOR</span>
+        <span class="dashboard-user" data-auth-name>Administrator</span>
+        <button class="button button-outline button-small" type="button" data-sign-out hidden>Log out</button>
+      </div>
+      <p class="form-status sign-out-status" data-sign-out-status role="status" aria-live="polite"></p>
+    </nav>
+  </header>
+  <nav class="admin-module-nav" aria-label="Administrator dashboard sections" data-auth-chrome hidden>
+    <a href="#admin-overview">Overview</a>
+    <a href="#admin-students">Students</a>
+    <a href="#admin-attendance">Attendance</a>
+    <a href="#admin-assignments">Assignments</a>
+    <a href="#admin-timetable">Timetable</a>
+    <a href="#admin-announcements">Announcements</a>
+    <a href="#admin-events">Events</a>
+    <a href="#admin-reports">Reports</a>
+    <a href="#admin-audit">Audit log</a>
+  </nav>
+  <div class="guard-message" data-auth-guard>
+    <p data-guard-status role="status" aria-live="polite">Verifying administrator permissions…</p>
+    <a href="./login.html">Return to login</a>
+  </div>
+  <main class="container dashboard-main admin-main" data-protected-content hidden>
+    <section class="dashboard-welcome">
+      <div><span class="eyebrow">RESTRICTED ADMIN AREA</span><h1>Welcome, <span class="text-gradient" data-auth-name>administrator</span>.</h1><p>Your administrator role has been verified against the CampusFlow database.</p></div>
+    </section>
+    <section class="dashboard-banner">
+      <span class="banner-sparkle" aria-hidden="true">✓</span>
+      <div><span class="eyebrow">ACCESS VERIFIED</span><h2>Administrator access is active.</h2><p>Only accounts with an administrator role assigned through the trusted database process can pass this check.</p></div>
+    </section>
+    <section class="dashboard-section admin-work-section" id="admin-overview" aria-labelledby="admin-overview-title">
+      <div class="dashboard-section-heading"><div><span class="eyebrow">CAMPUS OVERVIEW</span><h2 id="admin-overview-title">Academic operations at a glance</h2></div></div>
+      <div class="admin-metric-grid">
+        <article class="admin-metric-card"><span>Registered students</span><strong data-admin-metric="students">—</strong><small>All student profiles, including deactivated accounts</small></article>
+        <article class="admin-metric-card"><span>Departments</span><strong data-admin-metric="departments">—</strong><small>Represented in student records</small></article>
+        <article class="admin-metric-card"><span>Active events</span><strong data-admin-metric="events">—</strong><small>Upcoming campus events</small></article>
+        <article class="admin-metric-card"><span>Pending assignments</span><strong data-admin-metric="pending">—</strong><small>Awaiting student submission</small></article>
+        <article class="admin-metric-card"><span>Overall attendance</span><strong data-admin-metric="attendance">—</strong><small>Weighted across recorded classes</small></article>
+        <article class="admin-metric-card"><span>Submission completion</span><strong data-admin-metric="completion">—</strong><small>Assignments with a submission</small></article>
+      </div>
+      <p class="module-state" data-admin-overview-state role="status" aria-live="polite">Loading academic statistics…</p>
+    </section>
+
+    <section class="dashboard-section admin-work-section" id="admin-students" aria-labelledby="admin-students-title">
+      <div class="dashboard-section-heading"><div><span class="eyebrow">STUDENT MANAGEMENT</span><h2 id="admin-students-title">Student records</h2></div></div>
+      <div class="admin-filter-row">
+        <label>Search students<input type="search" data-admin-student-search placeholder="Name or student ID"></label>
+        <label>Department<select data-admin-student-department><option value="">All departments</option></select></label>
+        <label>Account status<select data-admin-student-status><option value="">All accounts</option><option value="active">Active</option><option value="inactive">Deactivated</option></select></label>
+      </div>
+      <div class="module-state" data-admin-students-state role="status" aria-live="polite">Loading student records…</div>
+      <div class="admin-table-wrap" data-admin-students hidden></div>
+    </section>
+
+    <section class="dashboard-section admin-work-section" id="admin-attendance" aria-labelledby="admin-attendance-title">
+      <div class="dashboard-section-heading"><div><span class="eyebrow">ACADEMIC RECORDS</span><h2 id="admin-attendance-title">Attendance management</h2></div></div>
+      <p class="admin-section-description">Attendance records are scoped to a student and course. Editing a record updates its class totals and percentage.</p>
+      <form class="admin-event-form" data-admin-attendance-form>
+        <input type="hidden" name="id">
+        <label>Student<select name="user_id" data-admin-attendance-student required><option value="">Loading student accounts…</option></select></label>
+        <label>Course code<input name="course_code" type="text" maxlength="30" required></label>
+        <label>Subject<input name="subject_name" type="text" maxlength="120" required></label>
+        <label>Classes attended<input name="attended_classes" type="number" min="0" step="1" value="0" required></label>
+        <label>Total classes<input name="total_classes" type="number" min="0" step="1" value="0" required></label>
+        <div class="admin-form-actions">
+          <button class="button button-primary" type="submit"><span data-admin-attendance-submit>Save attendance</span></button>
+          <button class="small-action-button" type="button" data-admin-attendance-cancel hidden>Cancel edit</button>
+        </div>
+        <p class="admin-form-status" data-admin-attendance-status role="status" aria-live="polite"></p>
+      </form>
+      <div class="admin-filter-row admin-filter-row-compact">
+        <label>Filter by student<select data-admin-attendance-filter-student><option value="">All students</option></select></label>
+        <label>Filter by subject<input type="search" data-admin-attendance-filter-subject placeholder="Course or subject"></label>
+      </div>
+      <div class="module-state" data-admin-attendance-state role="status" aria-live="polite">Loading attendance records…</div>
+      <div class="admin-table-wrap" data-admin-attendance hidden></div>
+    </section>
+
+    <section class="dashboard-section admin-work-section" id="admin-assignments" aria-labelledby="admin-assignments-title">
+      <div class="dashboard-section-heading"><div><span class="eyebrow">ASSIGNMENT MANAGEMENT</span><h2 id="admin-assignments-title">Create an assignment</h2></div></div>
+      <p class="admin-section-description">Assignments are assigned to a specific student profile and are visible only to that student and authorized administrators.</p>
+      <form class="admin-assignment-form" data-admin-assignment-form>
+        <label>Student<select name="user_id" required><option value="">Loading student accounts…</option></select></label>
+        <label>Assignment title<input name="title" type="text" maxlength="180" required></label>
+        <label>Subject<input name="subject_name" type="text" maxlength="120" required></label>
+        <label>Faculty<input name="faculty_name" type="text" maxlength="120" required></label>
+        <label>Due date and time<input name="due_at" type="datetime-local" required></label>
+        <label class="admin-description-field">Instructions<textarea name="description" rows="3" maxlength="4000" required></textarea></label>
+        <button class="button button-primary" type="submit"><span data-admin-submit-label>Create assignment</span></button>
+        <p class="admin-form-status" data-admin-assignment-status role="status" aria-live="polite"></p>
+      </form>
+      <div class="dashboard-section-heading admin-subsection-heading"><div><span class="eyebrow">CURRENT WORK</span><h3>Assignment records</h3></div></div>
+      <div class="module-state" data-admin-assignments-state role="status" aria-live="polite">Loading assignments…</div>
+      <div class="admin-table-wrap" data-admin-assignments hidden></div>
+    </section>
+    <section class="dashboard-section admin-work-section" id="admin-submissions" aria-labelledby="admin-submissions-title">
+      <div class="dashboard-section-heading"><div><span class="eyebrow">REVIEW WORK</span><h2 id="admin-submissions-title">Student submissions</h2></div></div>
+      <div class="module-state" data-admin-submissions-state role="status" aria-live="polite">Loading submissions…</div>
+      <div class="admin-submission-list" data-admin-submissions hidden></div>
+    </section>
+
+    <section class="dashboard-section admin-work-section" id="admin-timetable" aria-labelledby="admin-timetable-title">
+      <div class="dashboard-section-heading"><div><span class="eyebrow">SCHEDULE PLANNING</span><h2 id="admin-timetable-title">Timetable management</h2></div></div>
+      <form class="admin-event-form" data-admin-schedule-form>
+        <input type="hidden" name="id">
+        <label>Student<select name="user_id" data-admin-schedule-student required><option value="">Loading student accounts…</option></select></label>
+        <label>Weekday<select name="weekday" required><option value="1">Monday</option><option value="2">Tuesday</option><option value="3">Wednesday</option><option value="4">Thursday</option><option value="5">Friday</option><option value="6">Saturday</option><option value="0">Sunday</option></select></label>
+        <label>Subject<input name="subject_name" type="text" maxlength="120" required></label>
+        <label>Faculty<input name="faculty_name" type="text" maxlength="120" required></label>
+        <label>Classroom<input name="classroom" type="text" maxlength="80" required></label>
+        <label>Start time<input name="start_time" type="time" required></label>
+        <label>End time<input name="end_time" type="time" required></label>
+        <div class="admin-form-actions">
+          <button class="button button-primary" type="submit"><span data-admin-schedule-submit>Save class</span></button>
+          <button class="small-action-button" type="button" data-admin-schedule-cancel hidden>Cancel edit</button>
+        </div>
+        <p class="admin-form-status" data-admin-schedule-status role="status" aria-live="polite"></p>
+      </form>
+      <div class="admin-filter-row admin-filter-row-compact">
+        <label>Filter by student<select data-admin-schedule-filter-student><option value="">All students</option></select></label>
+        <label>Filter by subject<input type="search" data-admin-schedule-filter-subject placeholder="Subject, faculty or room"></label>
+      </div>
+      <div class="module-state" data-admin-schedule-state role="status" aria-live="polite">Loading timetable records…</div>
+      <div class="admin-table-wrap" data-admin-schedule hidden></div>
+    </section>
+
+    <section class="dashboard-section admin-work-section" id="admin-announcements" aria-labelledby="admin-announcements-title">
+      <div class="dashboard-section-heading"><div><span class="eyebrow">CAMPUS COMMUNICATIONS</span><h2 id="admin-announcements-title">Manage announcements</h2></div></div>
+      <p class="admin-section-description">Only authorized administrators can publish or change official announcements.</p>
+      <form class="admin-event-form" data-admin-announcement-form>
+        <input type="hidden" name="id">
+        <label>Announcement title<input name="title" type="text" maxlength="180" required></label>
+        <label>Audience
+          <select name="department" data-admin-announcement-department>
+            <option value="">All campus</option>
+          </select>
+        </label>
+        <label class="admin-description-field">Message<textarea name="body" rows="4" maxlength="4000" required></textarea></label>
+        <label>Publish date and time<input name="published_at" type="datetime-local"></label>
+        <label class="admin-checkbox-label"><input name="is_important" type="checkbox"> Mark as important</label>
+        <div class="admin-form-actions">
+          <button class="button button-primary" type="submit"><span data-admin-announcement-submit-label>Publish announcement</span></button>
+          <button class="small-action-button" type="button" data-admin-announcement-cancel hidden>Cancel edit</button>
+        </div>
+        <p class="admin-form-status" data-admin-announcement-status role="status" aria-live="polite"></p>
+      </form>
+      <div class="module-state" data-admin-announcements-state role="status" aria-live="polite">Loading announcements…</div>
+      <div class="admin-content-list" data-admin-announcements hidden></div>
+    </section>
+
+    <section class="dashboard-section admin-work-section" id="admin-events" aria-labelledby="admin-events-title">
+      <div class="dashboard-section-heading"><div><span class="eyebrow">CAMPUS ACTIVITIES</span><h2 id="admin-events-title">Manage college events</h2></div></div>
+      <form class="admin-event-form" data-admin-event-form>
+        <input type="hidden" name="id">
+        <label>Event title<input name="title" type="text" maxlength="180" required></label>
+        <label>Category
+          <select name="category" required>
+            <option value="Academic">Academic</option>
+            <option value="Career">Career</option>
+            <option value="Cultural">Cultural</option>
+            <option value="Sports">Sports</option>
+            <option value="Workshop">Workshop</option>
+            <option value="Other">Other</option>
+          </select>
+        </label>
+        <label>Event date and time<input name="starts_at" type="datetime-local" required></label>
+        <label>Venue<input name="venue" type="text" maxlength="160" required></label>
+        <label>Registration deadline<input name="registration_deadline" type="datetime-local"></label>
+        <label class="admin-description-field">Description<textarea name="description" rows="4" maxlength="4000" required></textarea></label>
+        <label class="admin-checkbox-label"><input name="registration_open" type="checkbox" checked> Allow student registration</label>
+        <div class="admin-form-actions">
+          <button class="button button-primary" type="submit"><span data-admin-event-submit-label>Create event</span></button>
+          <button class="small-action-button" type="button" data-admin-event-cancel hidden>Cancel edit</button>
+        </div>
+        <p class="admin-form-status" data-admin-event-status role="status" aria-live="polite"></p>
+      </form>
+      <div class="module-state" data-admin-events-state role="status" aria-live="polite">Loading events…</div>
+      <div class="admin-content-list" data-admin-events hidden></div>
+    </section>
+
+    <section class="dashboard-section admin-work-section" id="admin-event-registrations" aria-labelledby="admin-event-registrations-title">
+      <div class="dashboard-section-heading"><div><span class="eyebrow">ATTENDEE MANAGEMENT</span><h2 id="admin-event-registrations-title">Event registrations</h2></div></div>
+      <label class="admin-filter-label">Filter by event
+        <select data-admin-registration-filter><option value="">All events</option></select>
+      </label>
+      <div class="module-state" data-admin-registrations-state role="status" aria-live="polite">Loading registrations…</div>
+      <div class="admin-content-list" data-admin-registrations hidden></div>
+    </section>
+
+    <section class="dashboard-section admin-work-section" id="admin-reports" aria-labelledby="admin-reports-title">
+      <div class="dashboard-section-heading"><div><span class="eyebrow">REPORTS</span><h2 id="admin-reports-title">Academic performance and participation</h2></div></div>
+      <div class="admin-report-grid">
+        <article class="admin-report-card"><h3>Students by department</h3><div class="admin-report-chart"><canvas data-admin-chart="students"></canvas></div></article>
+        <article class="admin-report-card"><h3>Attendance by department</h3><div class="admin-report-chart"><canvas data-admin-chart="attendance"></canvas></div></article>
+        <article class="admin-report-card"><h3>Assignment completion</h3><div class="admin-report-chart"><canvas data-admin-chart="assignments"></canvas></div></article>
+        <article class="admin-report-card"><h3>Event participation</h3><div class="admin-report-chart"><canvas data-admin-chart="events"></canvas></div></article>
+      </div>
+      <p class="module-state" data-admin-reports-state role="status" aria-live="polite" hidden></p>
+    </section>
+
+    <section class="dashboard-section admin-work-section" id="admin-audit" aria-labelledby="admin-audit-title">
+      <div class="dashboard-section-heading"><div><span class="eyebrow">ACCOUNTABILITY</span><h2 id="admin-audit-title">Administrative activity log</h2></div></div>
+      <p class="admin-section-description">Database triggers record successful administrative changes. This feed is read-only and available to authorized administrators.</p>
+      <div class="module-state" data-admin-audit-state role="status" aria-live="polite">Loading recent activity…</div>
+      <div class="admin-table-wrap" data-admin-audit hidden></div>
+    </section>
+  </main>
+  <footer class="site-footer"><div class="container footer-inner"><a class="brand footer-brand" href="./index.html"><span class="brand-mark" aria-hidden="true">C</span><span>Campus<span class="brand-accent">Flow</span></span></a><p>Restricted administrator area.</p><span>© <span data-current-year></span> CampusFlow</span></div></footer>
+</body>
+</html>
